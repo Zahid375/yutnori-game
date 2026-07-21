@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node \"C:/Users/Paperfly/AppData/Local/Temp/claude/D--university-game/2e507c2d-41ed-4cd3-afbe-a1776838a9bd/scratchpad/logic_test.mjs\")",
+      "Bash(npx esbuild *)"
+    ]
+  }
+}
