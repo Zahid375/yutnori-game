@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { throwYut, stepsFor, isBonusResult, applyMove, allFinished } from "./rules";
 import { RESULTS, PLAYER_LABELS } from "./constants";
+import * as sound from "./sound";
 
 function makePieces(playerId, count) {
   return Array.from({ length: count }, (_, i) => ({
@@ -35,6 +36,13 @@ let resultSeq = 0;
 
 export const useGameStore = create((set, get) => ({
   ...initialState(),
+  soundEnabled: true, // lives outside initialState() so resetGame/startGame/goHome don't clobber it
+
+  toggleSound() {
+    const enabled = !get().soundEnabled;
+    sound.setMuted(!enabled);
+    set({ soundEnabled: enabled });
+  },
 
   startGame(piecesPerPlayer = 4) {
     set(initialState(piecesPerPlayer));
@@ -54,6 +62,7 @@ export const useGameStore = create((set, get) => ({
     if (s.phase !== "THROWING" || s.pendingThrows <= 0) return;
 
     const key = throwYut();
+    sound.playThrow();
     const entry = { id: `r${resultSeq++}`, key };
     const pendingThrows = s.pendingThrows - 1 + (isBonusResult(key) ? 1 : 0);
     const bonusNote = isBonusResult(key) ? " — bonus throw!" : "";
@@ -93,6 +102,7 @@ export const useGameStore = create((set, get) => ({
     };
 
     const { captured } = applyMove(pieces, s.currentTurn, pieceId, stepsFor(result.key));
+    sound.playMove();
 
     const remainingResults = s.results.filter((r) => r.id !== result.id);
     let pendingThrows = s.pendingThrows;
@@ -100,11 +110,13 @@ export const useGameStore = create((set, get) => ({
 
     if (captured.length > 0) {
       pendingThrows += 1;
+      sound.playCapture();
       log.unshift(`${playerLabel(s.currentTurn)} captured ${captured.length} piece(s) — bonus throw!`);
     }
 
     const mine = pieces[s.currentTurn];
     if (allFinished(mine)) {
+      sound.playWin();
       set({
         pieces,
         results: remainingResults,

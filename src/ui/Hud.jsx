@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useGameStore } from "../game/gameStore";
 import { legalMovesFor, stepsFor } from "../game/rules";
 import { RESULTS, PLAYER_COLORS, PLAYER_LABELS } from "../game/constants";
@@ -18,7 +18,8 @@ export default function Hud({ onShowHowTo }) {
   const movePiece = useGameStore((s) => s.movePiece);
   const goHome = useGameStore((s) => s.goHome);
   const resetGame = useGameStore((s) => s.resetGame);
-  const [muted, setMuted] = useState(false);
+  const soundEnabled = useGameStore((s) => s.soundEnabled);
+  const toggleSound = useGameStore((s) => s.toggleSound);
 
   const canThrow = phase === "THROWING" && pendingThrows > 0;
   const selectedResult = results.find((r) => r.id === selectedResultId);
@@ -53,8 +54,8 @@ export default function Hud({ onShowHowTo }) {
           <button className="icon-btn" onClick={onShowHowTo} title="How to play">
             <IconBook />
           </button>
-          <button className="icon-btn" onClick={() => setMuted((m) => !m)} title="Sound">
-            {muted ? <IconSoundOff /> : <IconSound />}
+          <button className="icon-btn" onClick={toggleSound} title="Sound">
+            {soundEnabled ? <IconSound /> : <IconSoundOff />}
           </button>
           <button className="icon-btn" onClick={goHome} title="Lobby">
             <IconGrid />
